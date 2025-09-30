@@ -104,6 +104,14 @@ export const updateTherapyCompletion = (userId: string, moduleId: string): Patie
       // Send progress to therapist analytics
       sendProgressToTherapist(progress);
       
+      // Log the update for debugging
+      console.log(`Updated therapy progress for user ${userId}, module ${moduleId}:`, {
+        moduleName: module.name,
+        completedSessions: module.completedSessions,
+        totalSessions: module.totalSessions,
+        overallProgress: progress.overallProgress
+      });
+      
       return progress;
     }
   }
@@ -123,6 +131,9 @@ export const savePatientProgress = (progress: PatientTherapyProgress): void => {
   window.dispatchEvent(new CustomEvent('mindcare-therapy-progress-updated', { 
     detail: { userId: progress.userId, progress } 
   }));
+  
+  // Also dispatch the general data update event
+  window.dispatchEvent(new CustomEvent('mindcare-data-updated'));
 };
 
 export const sendProgressToTherapist = (progress: PatientTherapyProgress): void => {

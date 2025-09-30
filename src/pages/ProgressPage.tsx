@@ -86,17 +86,22 @@ function ProgressPage() {
   const loadProgressData = () => {
     if (!user?.id) return;
 
-    // Load therapy progress from new system - single declaration
+    // Load therapy progress from new system
     const patientProgressData = getPatientProgress(user.id);
     
-    // Set therapy progress with proper data structure
-    const progressData = patientProgressData.modules.map(module => ({
-      module: module.name,
-      completed: module.completedSessions,
-      total: module.totalSessions,
-      progress: Math.round((module.completedSessions / module.totalSessions) * 100)
-    }));
-    setTherapyProgress(progressData);
+    // Set therapy progress with proper data structure - ensure we're using the actual progress data
+    if (patientProgressData && patientProgressData.modules) {
+      const progressData = patientProgressData.modules.map(module => ({
+        module: module.name,
+        completed: module.completedSessions,
+        total: module.totalSessions,
+        progress: Math.round((module.completedSessions / module.totalSessions) * 100)
+      }));
+      setTherapyProgress(progressData);
+    } else {
+      // Initialize empty progress if no data exists
+      setTherapyProgress([]);
+    }
 
     // Load user progress
     const savedProgress = localStorage.getItem('mindcare_user_progress');
@@ -174,6 +179,7 @@ function ProgressPage() {
     // Load weekly stats from real activity data
     loadWeeklyStats();
     setTotalTherapySessions(patientProgressData.totalCompletedSessions);
+    
     // Update achievements based on real data
     updateAchievements();
   };
@@ -917,50 +923,74 @@ function ProgressPage() {
           }`}>
             Therapy Module Progress
           </h3>
-          <div className="space-y-3">
-            {therapyProgress.map((module, index) => (
+          {therapyProgress.length > 0 ? (
+            <div className="space-y-3">
+              {therapyProgress.map((module, index) => (
+                <div
+                  key={index}
+                  className={`p-3 rounded-lg ${
+                    theme === 'dark' ? 'bg-gray-700/50' : 'bg-gray-50'
+                  }`}
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <h4 className={`font-medium ${
+                      theme === 'dark' ? 'text-white' : 'text-gray-800'
+                    }`}>
+                      {module.module}
+                    </h4>
+                    <span className={`text-sm ${
+                      theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
+                    }`}>
+                      {module.completed}/{module.total} sessions
+                    </span>
+                  </div>
+                  <div className={`w-full h-2 rounded-full ${
+                    theme === 'dark' ? 'bg-gray-600' : 'bg-gray-200'
+                  }`}>
+                    <div
+                      className="h-full rounded-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-500"
+                      style={{ width: `${module.progress}%` }}
+                    />
+                  </div>
+                  <div className="flex justify-between items-center mt-2">
+                    <span className={`text-sm ${
+                      theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
+                    }`}>
+                      {module.progress}% complete
+                    </span>
+                    {module.progress === 100 && (
+                      <div className="flex items-center space-x-1 text-green-500">
+                        <Award className="w-4 h-4" />
+                        <span className="text-sm font-medium">Completed</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8">
               <div
-                key={index}
-                className={`p-3 rounded-lg ${
-                  theme === 'dark' ? 'bg-gray-700/50' : 'bg-gray-50'
+                className={`w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center ${
+                  theme === 'dark' ? 'bg-gray-700' : 'bg-gray-100'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2">
-                  <h4 className={`font-medium ${
-                    theme === 'dark' ? 'text-white' : 'text-gray-800'
-                  }`}>
-                    {module.module}
-                  </h4>
-                  <span className={`text-sm ${
-                    theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                  }`}>
-                    {module.completed}/{module.total} sessions
-                  </span>
-                </div>
-                <div className={`w-full h-2 rounded-full ${
-                  theme === 'dark' ? 'bg-gray-600' : 'bg-gray-200'
-                }`}>
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-purple-500 to-blue-500 transition-all duration-500"
-                    style={{ width: `${module.progress}%` }}
-                  />
-                </div>
-                <div className="flex justify-between items-center mt-2">
-                  <span className={`text-sm ${
-                    theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
-                  }`}>
-                    {module.progress}% complete
-                  </span>
-                  {module.progress === 100 && (
-                    <div className="flex items-center space-x-1 text-green-500">
-                      <Award className="w-4 h-4" />
-                      <span className="text-sm font-medium">Completed</span>
-                    </div>
-                  )}
-                </div>
+                <Target className={`w-8 h-8 ${
+                  theme === 'dark' ? 'text-gray-500' : 'text-gray-400'
+                }`} />
               </div>
-            ))}
-          </div>
+              <h4 className={`text-lg font-semibold mb-2 ${
+                theme === 'dark' ? 'text-gray-400' : 'text-gray-600'
+              }`}>
+                Start Your Therapy Journey
+              </h4>
+              <p className={`text-sm ${
+                theme === 'dark' ? 'text-gray-500' : 'text-gray-500'
+              }`}>
+                Complete therapy modules to track your progress here
+              </p>
+            </div>
+          )}
         </motion.div>
 
         {/* Achievements */}
